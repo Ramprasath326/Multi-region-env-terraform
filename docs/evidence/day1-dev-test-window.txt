@@ -1,0 +1,29 @@
+date: 2026-11-29T07:41:06Z
+--- http status
+200
+--- body
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+--- target health
+[
+    "healthy"
+]
+--- service
+[
+    [
+        "dev-use2",
+        1,
+        1,
+        "COMPLETED"
+    ]
+]
+--- task definition secrets (ARN only, never the value)
+[
+    {
+        "name": "APP_SECRET",
+        "valueFrom": "arn:aws:secretsmanager:us-east-2:************:secret:dev/app/secret-key-QtQYqQ"
+    }
+]
