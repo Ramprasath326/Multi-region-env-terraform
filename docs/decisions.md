@@ -77,3 +77,13 @@ Trade-off: one manual step per environment, in exchange for keeping secret value
 ## 022 Moved to a new AWS account
 The previous trial account was closed, so everything was rebuilt from code. The state bucket has a new name. The GitHub OIDC provider is now created by bootstrap, because the new account has none (this supersedes 004). Dev started switched off.
 Lesson: keep state in a bucket the code can recreate, and capture evidence outside the account.
+
+## 023 No data layer in the practice project
+The service is stateless. A multi-region data tier (DynamoDB global tables or Aurora Global) is out of scope. The task role is created empty and ready for a policy.
+
+## 024 Stage and prod pin modules to a git tag, dev floats
+Dev uses the local module path and always runs main. Stage and prod reference git tag v1.0.0, so a module change reaches them only when the tag is bumped deliberately.
+Trade-off: a release step per module change, in exchange for controlled promotion.
+
+## 025 One reusable apply workflow, chained per environment
+terraform-apply-env.yml is called once per environment, with needs ordering dev, then stage (later prod). Each job plans on every push and applies only when the plan has changes. Concurrency queues applies per environment and never cancels one.
