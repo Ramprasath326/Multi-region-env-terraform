@@ -87,3 +87,9 @@ Trade-off: a release step per module change, in exchange for controlled promotio
 
 ## 025 One reusable apply workflow, chained per environment
 terraform-apply-env.yml is called once per environment, with needs ordering dev, then stage (later prod). Each job plans on every push and applies only when the plan has changes. Concurrency queues applies per environment and never cancels one.
+
+## 026 Prod ALB deletion protection is off in the practice project
+Real production keeps it on. Here it is a variable set to false, so a teardown PR can destroy a test window. Turning it on is one line in prod.tfvars.
+
+## 027 Prod applies wait for a human
+The prod GitHub Environment requires a reviewer and only accepts main. The chain runs dev, stage, then prod, and prod pauses until approved. The prod secret keeps a 30-day recovery window, so it is never part of a test-window toggle.
