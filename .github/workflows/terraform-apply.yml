@@ -33,3 +33,14 @@ jobs:
       env: stage
       dir: envs/stage/us-east-2
       region: us-east-2
+
+  prod:
+    needs: stage
+    uses: ./.github/workflows/terraform-apply-env.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      env: prod
+      dir: envs/prod/us-east-2
+      region: us-east-2
