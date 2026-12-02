@@ -93,3 +93,13 @@ Real production keeps it on. Here it is a variable set to false, so a teardown P
 
 ## 027 Prod applies wait for a human
 The prod GitHub Environment requires a reviewer and only accepts main. The chain runs dev, stage, then prod, and prod pauses until approved. The prod secret keeps a 30-day recovery window, so it is never part of a test-window toggle.
+
+## 028 Oregon is a second root, not a second provider
+envs/prod/us-west-2 is a copy of the Ohio root with its own state, CIDR 10.31.0.0/16 and names ending in usw2. A mistake in one region cannot touch the other.
+Trade-off: some duplication between the two roots. Most of the logic stays in the modules.
+
+## 029 ECR replication is configured in the primary region
+Ohio replicates prod- repositories to Oregon. Replication only copies images pushed after the rule exists, and each region keeps its own repo defined by the module.
+
+## 030 One combined test window for both regions
+A single window across Ohio and Oregon produces the evidence for both and doubles as the failover drill, instead of one window per region.

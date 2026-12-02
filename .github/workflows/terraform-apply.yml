@@ -44,3 +44,14 @@ jobs:
       env: prod
       dir: envs/prod/us-east-2
       region: us-east-2
+
+  prod-oregon:
+    needs: prod
+    uses: ./.github/workflows/terraform-apply-env.yml
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      env: prod
+      dir: envs/prod/us-west-2
+      region: us-west-2

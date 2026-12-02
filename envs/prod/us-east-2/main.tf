@@ -51,3 +51,22 @@ module "ecs_service" {
   # NAT and routes first, and the listener before the service registers
   depends_on = [module.vpc, module.alb]
 }
+
+data "aws_caller_identity" "current" {}
+
+# Replicate prod images to Oregon, so the second region pulls from its own registry
+resource "aws_ecr_replication_configuration" "to_oregon" {
+  replication_configuration {
+    rule {
+      destination {
+        region      = "us-west-2"
+        registry_id = data.aws_caller_identity.current.account_id
+      }
+
+      repository_filter {
+        filter      = "prod-"
+        filter_type = "PREFIX_MATCH"
+      }
+    }
+  }
+}
