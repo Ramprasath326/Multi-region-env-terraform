@@ -1,0 +1,53 @@
+module "vpc" {
+  source = "git::https://github.com/Ramprasath326/Multi-region-env-terraform.git//modules/vpc?ref=v1.0.0"
+
+  name       = "${var.env}-usw2"
+  cidr_block = var.cidr_block
+  az_count   = var.az_count
+  nat_mode   = var.nat_mode
+}
+
+module "ecr" {
+  source = "git::https://github.com/Ramprasath326/Multi-region-env-terraform.git//modules/ecr?ref=v1.0.0"
+
+  name         = "${var.env}-app"
+  force_delete = var.env != "prod"
+}
+
+module "alb" {
+  count  = var.enable_alb ? 1 : 0
+  source = "git::https://github.com/Ramprasath326/Multi-region-env-terraform.git//modules/alb?ref=v1.0.0"
+
+  name                = "${var.env}-usw2"
+  vpc_id              = module.vpc.vpc_id
+  vpc_cidr            = var.cidr_block
+  public_subnet_ids   = values(module.vpc.public_subnet_ids)
+  deletion_protection = var.alb_deletion_protection
+}
+
+data "aws_region" "current" {}
+
+# The secret container is managed here. Its VALUE is set out-of-band, because the
+# read-only plan role must never be able to read secret values.
+resource "aws_secretsmanager_secret" "app" {
+  name                    = "${var.env}/app/secret-key"
+  recovery_window_in_days = var.env == "prod" ? 30 : 0
+}
+
+module "ecs_service" {
+  count  = var.enable_service ? 1 : 0
+  source = "git::https://github.com/Ramprasath326/Multi-region-env-terraform.git//modules/ecs-service?ref=v1.0.0"
+
+  name                  = "${var.env}-usw2"
+  region                = data.aws_region.current.name
+  vpc_id                = module.vpc.vpc_id
+  subnet_ids            = values(module.vpc.private_subnet_ids)
+  container_image       = var.container_image
+  attach_to_alb         = var.enable_alb
+  target_group_arn      = one(module.alb[*].target_group_arn)
+  alb_security_group_id = one(module.alb[*].security_group_id)
+  secrets               = { APP_SECRET = aws_secretsmanager_secret.app.arn }
+
+  # NAT and routes first, and the listener before the service registers
+  depends_on = [module.vpc, module.alb]
+}
