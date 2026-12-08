@@ -42,7 +42,7 @@ module "ecs_service" {
   region                = data.aws_region.current.name
   vpc_id                = module.vpc.vpc_id
   subnet_ids            = values(module.vpc.private_subnet_ids)
-  container_image       = var.container_image
+  container_image       = var.image_tag == "" ? var.container_image : "${module.ecr.repository_url}:${var.image_tag}"
   attach_to_alb         = var.enable_alb
   target_group_arn      = one(module.alb[*].target_group_arn)
   alb_security_group_id = one(module.alb[*].security_group_id)

@@ -103,3 +103,13 @@ Ohio replicates prod- repositories to Oregon. Replication only copies images pus
 
 ## 030 One combined test window for both regions
 A single window across Ohio and Oregon produces the evidence for both and doubles as the failover drill, instead of one window per region.
+
+## 031 Build once, push the same image to each environment's repo
+Each push is tagged with the git SHA (immutable tags). Prod images replicate to Oregon. A re-run skips tags that already exist.
+
+## 032 The push role is limited to main and to the three app repos
+Trust is pinned to the main branch through the OIDC subject. The policy allows pushes to dev-app, stage-app and prod-app only.
+
+## 033 Deploying an image is a PR that sets image_tag
+Rollout goes through the usual plan, approval and apply chain. The tfvars hold only the tag, so no account ID is committed. Rollback is a revert.
+Trade-off: the practice image uses nginx on port 80 (master process as root), because a non-root image on 8080 would mean changing port settings in every root.
