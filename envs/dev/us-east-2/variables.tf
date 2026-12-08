@@ -43,3 +43,9 @@ variable "container_image" {
   type        = string
   default     = "public.ecr.aws/docker/library/nginx:stable"
 }
+
+variable "image_tag" {
+  description = "Tag of the image in this environment's ECR repo. Empty keeps the placeholder container_image."
+  type        = string
+  default     = ""
+}

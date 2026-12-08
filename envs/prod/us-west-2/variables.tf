@@ -49,3 +49,9 @@ variable "alb_deletion_protection" {
   type        = bool
   default     = false
 }
+
+variable "image_tag" {
+  description = "Tag of the image in this environment's ECR repo. Empty keeps the placeholder container_image."
+  type        = string
+  default     = ""
+}
