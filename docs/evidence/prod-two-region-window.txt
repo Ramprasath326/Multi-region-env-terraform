@@ -1,0 +1,25 @@
+date: 2026-12-10T10:38:31Z
+=== us-east-2 (prod-use2)
+http status: 200
+body:
+<!doctype html>
+<html><head><title>multi-region-env</title></head>
+<body><h1>multi-region-env</h1><p>version: ca58f9ae36cf</p></body></html>
+target health:
+healthy
+nat gateways:
+3
+service (running desired rollout):
+1	1	COMPLETED
+=== us-west-2 (prod-usw2)
+http status: 200
+body:
+<!doctype html>
+<html><head><title>multi-region-env</title></head>
+<body><h1>multi-region-env</h1><p>version: ca58f9ae36cf</p></body></html>
+target health:
+healthy
+nat gateways:
+3
+service (running desired rollout):
+1	1	COMPLETED
